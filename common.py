@@ -18,6 +18,7 @@ DB_PATH = os.getenv("DB_PATH", "bots.db")
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_ID", "5808241795").replace(" ", "").split(",") if x}
 SITE = "https://mybirzumda.uz"
 SUPPORT = "@Birzumda_Support_bot"
+ADMIN = "@Musya_owner"
 SUPPORT_URL = "https://t.me/Birzumda_Support_bot?start=botlar"
 TZ = timezone(timedelta(hours=5))  # Toshkent
 LANGS = ("uz", "ru", "en")
@@ -257,12 +258,12 @@ def common_router(bot_key: str, username: str, on_lang_changed) -> Router:
     @r.message(F.text.in_(variants(CT["family"])))
     async def family(m: Message):
         lang = get_lang(bot_key, m.from_user.id)
-        await m.answer(CT["family_t"][lang] + f"\n\n{CT['support'][lang]}: {SUPPORT}", reply_markup=family_kb(lang, username))
+        await m.answer(CT["family_t"][lang] + f"\n\n{CT['support'][lang]}: {SUPPORT}\n👤 Admin: {ADMIN}", reply_markup=family_kb(lang, username))
 
     @r.message(Command("yordam", "support"))
     async def support(m: Message):
         lang = get_lang(bot_key, m.from_user.id)
-        await m.answer(f"{CT['support'][lang]}: {SUPPORT}", reply_markup=support_kb(lang))
+        await m.answer(f"{CT['support'][lang]}: {SUPPORT}\n👤 Admin: {ADMIN}", reply_markup=support_kb(lang))
 
     @r.message(F.text.in_(variants(CT["lang"])))
     async def lang_menu(m: Message):
