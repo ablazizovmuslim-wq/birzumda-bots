@@ -17,7 +17,8 @@ from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMa
 DB_PATH = os.getenv("DB_PATH", "bots.db")
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_ID", "5808241795").replace(" ", "").split(",") if x}
 SITE = "https://mybirzumda.uz"
-SUPPORT = "@Abdulazizov_prince"
+SUPPORT = "@Birzumda_Support_bot"
+SUPPORT_URL = "https://t.me/Birzumda_Support_bot?start=botlar"
 TZ = timezone(timedelta(hours=5))  # Toshkent
 LANGS = ("uz", "ru", "en")
 
@@ -220,7 +221,12 @@ def family_kb(lang: str, me: str) -> InlineKeyboardMarkup:
     rows = [[ibtn(f"{ic} {desc[lang]}", "primary", url=f"https://t.me/{u}")]
             for ic, u, desc in FAMILY if u.lower() != me.lower()]
     rows.append([ibtn(CT["site"][lang] + " — mybirzumda.uz", "success", url=SITE)])
+    rows.append([ibtn("🆘 " + CT["support"][lang], "danger", url=SUPPORT_URL)])
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def support_kb(lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[ibtn("🆘 " + CT["support"][lang], "danger", url=SUPPORT_URL)]])
 
 
 def lang_kb() -> InlineKeyboardMarkup:
@@ -252,6 +258,11 @@ def common_router(bot_key: str, username: str, on_lang_changed) -> Router:
     async def family(m: Message):
         lang = get_lang(bot_key, m.from_user.id)
         await m.answer(CT["family_t"][lang] + f"\n\n{CT['support'][lang]}: {SUPPORT}", reply_markup=family_kb(lang, username))
+
+    @r.message(Command("yordam", "support"))
+    async def support(m: Message):
+        lang = get_lang(bot_key, m.from_user.id)
+        await m.answer(f"{CT['support'][lang]}: {SUPPORT}", reply_markup=support_kb(lang))
 
     @r.message(F.text.in_(variants(CT["lang"])))
     async def lang_menu(m: Message):
